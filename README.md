@@ -2,6 +2,12 @@
 
 ExpenseFlow is a small personal-finance web application for recording income and expenses, maintaining a starting balance, and viewing the resulting balance. It provides transaction categories, dates, a transaction history, and an income-versus-expense chart.
 
+## Student information
+- **Student name:** Ganzorig Naranbayar
+- **Student ID:** 202617128
+- **University:** Konkuk University
+- **Department:** Computer Software
+
 ## Features
 - Add income and expense transactions.
 - Set or update the starting balance.
@@ -113,9 +119,12 @@ ExpenseTracker-Flask/
 └── slides/
 ```
 
+## Repository
+https://github.com/naba227/expenseflow
+
 ## Demo video
 Add your Unlisted YouTube or shareable Google Drive link here before submitting:
-`[ADD DEMO VIDEO LINK]`
+[https://youtu.be/9Eox_9tP4zg](https://youtu.be/9Eox_9tP4zg)
 
 ## Repository
 Add your GitHub repository URL here after creating it:
@@ -127,6 +136,3 @@ Add your GitHub repository URL here after creating it:
 - The app has no database transaction rollback.
 - Chart.js is loaded from a CDN.
 - The application is intended as a small personal tracker, not a production financial service.
-## Demo Video
-
-[Watch the ExpenseFlow demonstration](https://youtu.be/9Eox_9tP4zg)
