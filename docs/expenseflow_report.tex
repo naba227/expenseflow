@@ -1,0 +1,151 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifXeTeX\else\errmessage{Compile with XeLaTeX}\fi
+\usepackage{fontspec}
+\usepackage[margin=22mm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,fvextra,hyperref}
+\fvset{frame=single,framesep=2mm,fontsize=\small,breaklines=true}
+\title{Term Project Final Report\\[5pt]\large ExpenseFlow: Personal Expense Tracker}
+\author{Individual Project}
+\date{December 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Overview}
+\subsection{Topic and Purpose}
+ExpenseFlow is a web-based personal expense tracker. It helps an individual record income and expenses, maintain a starting balance, and understand their current available balance. The dashboard summarizes financial activity and presents an income-versus-expense chart.
+
+\subsection{Main Features}
+\begin{itemize}
+\item Add income and expense transactions with description, amount, category, and date.
+\item Set or update the starting balance.
+\item Calculate the current balance as starting balance plus income minus expenses.
+\item View transaction history and delete a transaction.
+\item Display total income and expenses in a Chart.js bar chart.
+\item Validate transaction amount, type, and description on the server.
+\end{itemize}
+
+\subsection{Runtime Environment}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Item & Details\\
+\midrule
+Storage & JSON file (\texttt{expenses.json}); no DBMS\\
+Language & Python 3.x\\
+Backend framework & Flask 3.x\\
+Frontend & HTML, CSS, JavaScript\\
+Chart library & Chart.js (CDN)\\
+Execution & Local computer or university Linux server\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Requirements and User Scenarios}
+\subsection{Requirements}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l X l}
+\toprule
+ID & Requirement & Feature\\
+\midrule
+REQ-01 & Display balance, income, expenses, and transaction history. & FEAT-01\\
+REQ-02 & Allow a non-negative starting balance to be set. & FEAT-02\\
+REQ-03 & Add income and expense transactions. & FEAT-03\\
+REQ-04 & Calculate the balance from the starting balance and transactions. & FEAT-04\\
+REQ-05 & Reject invalid amounts and transaction types. & FEAT-05\\
+REQ-06 & Allow a transaction to be deleted. & FEAT-06\\
+REQ-07 & Visualize income and expenses. & FEAT-07\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{User Scenarios}
+\paragraph{Scenario 1: Record income and an expense.}
+The user opens the dashboard, sets an initial balance, and enters an income transaction. The browser sends the data to Flask. The server validates the values, creates a unique transaction ID, appends the record to the JSON file, and returns the updated balance. The user then enters an expense. The dashboard refreshes the totals, chart, balance, and history.
+
+\paragraph{Scenario 2: Invalid transaction (exception).}
+The user submits an invalid amount such as zero or a negative number, or an unsupported transaction type. The Flask route rejects the request with HTTP 400 and an error message. The invalid transaction is not appended to the JSON data.
+
+\subsection{UML Diagrams}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth]{usecase.png}
+\caption{ExpenseFlow use case diagram}\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth]{sequence.png}
+\caption{Sequence of adding a transaction}\end{figure}
+
+\section{Storage and Data Design}
+This project does not use PostgreSQL or another relational database. The database-specific ERD, SQL schema, seed data, indexes, SQL query plans, SQL injection, isolation-level, and database rollback requirements are therefore not applicable to the submitted implementation.
+
+The application stores a JSON object with two top-level fields:
+\begin{itemize}
+\item \texttt{starting\_balance}: numeric initial balance.
+\item \texttt{transactions}: an array of transaction objects.
+\end{itemize}
+Each transaction contains \texttt{id}, \texttt{title}, \texttt{type}, \texttt{category}, \texttt{amount}, and \texttt{date}. The ID is generated with Python's UUID library. The app reads and writes the JSON file beside \texttt{app.py}.
+
+\section{Feature, Function, and API Mapping}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Feature & Function & API / implementation\\
+\midrule
+FEAT-01 & Load dashboard & GET \texttt{/api/data}\\
+FEAT-02 & Save starting balance & POST \texttt{/api/starting-balance}\\
+FEAT-03 & Add transaction & POST \texttt{/api/transactions}\\
+FEAT-04 & Calculate balance & \texttt{current\_balance(data)}\\
+FEAT-05 & Validate input & Validation in transaction route; HTTP 400\\
+FEAT-06 & Delete transaction & DELETE \texttt{/api/transactions/<id>}\\
+FEAT-07 & Draw chart & JavaScript \texttt{drawChart()}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Representative Application Logic}
+\begin{Verbatim}
+def current_balance(data):
+    balance = float(data.get("starting_balance", 0))
+    for item in data.get("transactions", []):
+        amount = float(item.get("amount", 0))
+        if item.get("type") == "income":
+            balance += amount
+        else:
+            balance -= amount
+    return round(balance, 2)
+\end{Verbatim}
+The application does not construct or execute SQL statements. SQL injection prevention and SQL indexes are not applicable. The API accepts JSON payloads and validates amount, transaction type, and non-empty title.
+
+\section{Transactions and Concurrency}
+The application uses file-based JSON persistence rather than database transactions. A transaction addition consists of reading the JSON file, appending an object in memory, and writing the complete JSON document back. There is no explicit ACID transaction, isolation level, row lock, rollback, or deadlock handling.
+
+The current read-modify-write sequence does not use a file lock. Two simultaneous writes could read the same old file and the later write could overwrite the earlier one (a lost update). This is a known limitation, not a concurrency guarantee. A future version should use SQLite or PostgreSQL with transactions and appropriate locking, or implement carefully tested file locking and atomic replacement.
+
+\section{Test Results}
+The source package was inspected, but automated Flask runtime tests could not be executed in the report-generation environment because Flask could not be installed there. The accompanying spreadsheet therefore marks test outcomes as \textit{NOT RUN}; these must be executed on the user's computer or university server and updated with observed actual results before submission.
+
+The planned test cases cover dashboard loading, setting the starting balance, adding income and expenses, balance calculation, invalid input, transaction deletion, and chart display. Expected outcomes and test procedures are listed in \texttt{docs/expenseflow\_spec.xlsx}.
+
+\subsection{Four Demo Situations}
+\paragraph{Normal run.} Demonstrate setting a starting balance, adding income and expenses, and checking the displayed balance, totals, history, and chart.
+
+\paragraph{Concurrent requests.} The current implementation does not protect JSON read-modify-write operations with a lock. Do not claim that simultaneous modifications are safe. Present this as a known limitation.
+
+\paragraph{Invalid input.} Submit an amount of zero or a negative amount through the API. The server-side validation is intended to return HTTP 400 and avoid saving the invalid transaction.
+
+\paragraph{Interruption and rollback.} Database rollback is not implemented because the application uses JSON files. An interrupted file write may leave incomplete JSON; the application has no recovery transaction. This is a limitation and a future improvement.
+
+\section{Conclusion}
+ExpenseFlow provides the core functions of a small personal finance tracker through a Flask web interface. It records income and expenses, calculates the current balance, displays totals and a chart, and supports deletion. Its main limitations are file-based storage, lack of user authentication, lack of concurrency control, and lack of transactional rollback. Future work could migrate persistence to SQLite or PostgreSQL, add authentication and backups, validate date and category values more strictly, and introduce concurrency-safe updates.
+
+\appendix
+\section{Repository and Demo Video}
+\begin{itemize}
+\item Repository URL: \texttt{[ADD GITHUB REPOSITORY URL]}
+\item Demo video: \texttt{[ADD UNLISTED YOUTUBE OR GOOGLE DRIVE LINK]}
+\end{itemize}
+\end{document}

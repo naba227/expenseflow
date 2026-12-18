@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExpenseFlow | Money Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">E</span><span>ExpenseFlow</span></div>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="#overview">▦ <span>Overview</span></a>
+      <a class="nav-link" href="#transactions">↔ <span>Transactions</span></a>
+      <div class="sidebar-bottom">
+        <div class="tip-card">
+          <div class="tip-icon">✦</div>
+          <strong>Small steps add up.</strong>
+          <p>Keep track of your money and build better habits.</p>
+        </div>
+        <div class="profile"><div class="avatar">U</div><div><strong>My account</strong><small>Personal finance</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div><p class="eyebrow">PERSONAL FINANCE</p><h1>Good overview.</h1><p class="muted">Here's what's happening with your money.</p></div>
+        <div class="today-pill"><span class="live-dot"></span> <span id="todayLabel">Today</span></div>
+      </header>
+
+      <section class="summary-grid">
+        <article class="summary-card balance-card">
+          <div class="card-top"><span>Total balance</span><span class="card-symbol">₩</span></div>
+          <div class="big-number" id="balance">₩0</div>
+          <div class="card-foot"><span class="positive-dot"></span> Current available balance</div>
+        </article>
+        <article class="summary-card">
+          <div class="card-top"><span>Total income</span><span class="mini-icon income-icon">↙</span></div>
+          <div class="metric-number income-text" id="incomeTotal">₩0</div>
+          <div class="card-foot muted">All recorded income</div>
+        </article>
+        <article class="summary-card">
+          <div class="card-top"><span>Total expenses</span><span class="mini-icon expense-icon">↗</span></div>
+          <div class="metric-number expense-text" id="expenseTotal">₩0</div>
+          <div class="card-foot muted">All recorded expenses</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel form-panel">
+          <div class="panel-heading"><div><p class="eyebrow">QUICK ACTION</p><h2>Add transaction</h2></div><span class="heading-icon">＋</span></div>
+          <div class="type-switch">
+            <button class="type-btn selected" data-type="expense" type="button">Expense</button>
+            <button class="type-btn" data-type="income" type="button">Income</button>
+          </div>
+          <form id="transactionForm">
+            <label for="title">Description</label>
+            <input id="title" maxlength="70" placeholder="e.g. Lunch, salary..." required>
+            <div class="form-row">
+              <div><label for="amount">Amount (₩)</label><input id="amount" type="number" min="1" step="1" placeholder="15000" required></div>
+              <div><label for="category">Category</label><select id="category"></select></div>
+            </div>
+            <label for="transactionDate">Date</label>
+            <input id="transactionDate" type="date" required>
+            <button class="primary-btn" type="submit"><span>＋</span> Add transaction</button>
+            <p class="form-message" id="formMessage"></p>
+          </form>
+          <div class="starting-balance">
+            <div><strong>Starting balance</strong><small>Set your initial amount</small></div>
+            <button class="text-btn" id="editBalanceBtn" type="button">Edit</button>
+          </div>
+          <form id="balanceForm" class="balance-form hidden">
+            <input id="startingBalance" type="number" min="0" step="1" placeholder="Starting balance">
+            <button class="small-btn" type="submit">Save</button>
+          </form>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Income vs expenses</h2></div><span class="chart-period">All time</span></div>
+          <div class="chart-wrap"><canvas id="overviewChart"></canvas></div>
+          <div class="chart-legend"><span><i class="legend-dot income-bg"></i> Income</span><span><i class="legend-dot expense-bg"></i> Expenses</span></div>
+        </article>
+      </section>
+
+      <section class="panel transactions-panel" id="transactions">
+        <div class="panel-heading transactions-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Recent transactions</h2></div><span class="count-pill" id="transactionCount">0 records</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th>AMOUNT</th><th></th></tr></thead>
+            <tbody id="transactionRows"><tr><td colspan="5" class="empty-state">No transactions yet. Add your first one above.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <footer>ExpenseFlow <span>·</span> Your money, made clearer.</footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
